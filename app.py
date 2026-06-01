@@ -20,16 +20,23 @@ uploaded_file = st.file_uploader(
 )
 
 if uploaded_file is not None:
+
     st.audio(uploaded_file)
 
     if st.button("Process Meeting"):
+
         file_extension = os.path.splitext(uploaded_file.name)[1]
 
-        with tempfile.NamedTemporaryFile(delete=False, suffix=file_extension) as temp_file:
+        with tempfile.NamedTemporaryFile(
+                delete=False,
+                suffix=file_extension
+        ) as temp_file:
+
             temp_file.write(uploaded_file.read())
             temp_audio_path = temp_file.name
 
         try:
+
             with st.spinner("Transcribing audio..."):
                 transcript = transcribe_audio(temp_audio_path)
 
@@ -43,9 +50,24 @@ if uploaded_file is not None:
             st.write(summary)
 
         except Exception as e:
-            st.error("Something went wrong.")
-            st.exception(e)
+
+            error_message = str(e)
+
+            if "503" in error_message or "UNAVAILABLE" in error_message:
+
+                st.error(
+                    "Gemini is currently overloaded. Please try again in a few minutes."
+                )
+
+            else:
+
+                st.error(
+                    "Something went wrong while processing the meeting."
+                )
+
+                st.exception(e)
 
         finally:
+
             if os.path.exists(temp_audio_path):
                 os.remove(temp_audio_path)
