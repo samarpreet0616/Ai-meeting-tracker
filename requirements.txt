@@ -1,5 +1,5 @@
 streamlit
 openai-whisper
 torch
-google-generativeai
+google-genai
 python-dotenv
